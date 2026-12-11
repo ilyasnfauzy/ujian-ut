@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Latihan &amp; Simulasi Ujian Universitas Terbuka</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-badge">UT</div>
+        <div class="brand-text">
+          <h1>Simulasi Ujian UT</h1>
+          <p>Bank 400 Soal • Koreksi Otomatis</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-outline btn-sm" id="btnImportModal">
+          + Import Soal
+        </button>
+        <button class="btn btn-ghost btn-sm hidden" id="btnBackHome">
+          &larr; Beranda
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- VIEW 1: BERANDA / PILIH MATA KULIAH -->
+    <section id="homeView" class="view">
+      <div class="hero-card">
+        <div class="hero-intro">
+          <span class="pill pill-blue">Persiapan UAS / TAP UT • 50–150 Soal / Matkul</span>
+          <h2>Pilih Mata Kuliah untuk Memulai</h2>
+          <p>
+            Setiap sesi menyajikan soal <strong>acak &amp; terbaru</strong> (memprioritaskan soal yang belum pernah dikerjakan). Jika Anda mengulang setelah dinilai, soal yang keluar akan berbeda.
+          </p>
+        </div>
+
+        <div class="controls-row">
+          <div class="mode-switch-box">
+            <label class="mode-label">Mode Pengerjaan:</label>
+            <div class="segmented" id="modeSelector">
+              <button type="button" class="seg-btn active" data-mode="practice">
+                Latihan (Koreksi Langsung)
+              </button>
+              <button type="button" class="seg-btn" data-mode="exam">
+                Ujian (Timer + Nilai Akhir)
+              </button>
+            </div>
+          </div>
+
+          <div class="mode-switch-box">
+            <label class="mode-label">Jumlah Soal per Sesi:</label>
+            <div class="segmented" id="sizeSelector">
+              <button type="button" class="seg-btn" data-size="10">10 Soal</button>
+              <button type="button" class="seg-btn active" data-size="20">20 Soal</button>
+              <button type="button" class="seg-btn" data-size="50">50 Soal (Semua)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="courseGrid" class="course-grid"></div>
+
+      <div class="info-banner">
+        <h3>Cara Menambahkan Materi / Soal dari Modul BMP Anda</h3>
+        <p>
+          Simpan file modul BMP (PDF/Word/PPT) di folder <code>materi/</code> atau gunakan tombol <strong>+ Import Soal</strong> di kanan atas. Soal yang baru diimport otomatis diprioritaskan muncul terlebih dahulu.
+        </p>
+      </div>
+    </section>
+
+    <!-- VIEW 2: HALAMAN UJIAN / LATIHAN -->
+    <section id="examView" class="view hidden">
+      <div class="exam-header-bar">
+        <div class="exam-title-wrap">
+          <span class="pill" id="examCourseCode">MSIM4402</span>
+          <h2 id="examCourseTitle">Nama Mata Kuliah</h2>
+        </div>
+        <div class="exam-meta">
+          <div class="meta-chip" id="examModeBadge">Mode Latihan</div>
+          <div class="meta-chip timer-chip hidden" id="examTimer">45:00</div>
+          <button class="btn btn-primary btn-sm" id="btnFinishExam">Selesai &amp; Nilai</button>
+        </div>
+      </div>
+
+      <!-- Tombol Toggle Navigasi Soal khusus Mobile -->
+      <button type="button" class="mobile-nav-toggle" id="btnMobileNavToggle">
+        <span>Navigasi Nomor Soal</span>
+        <span id="mobileNavSummary">1 / 20 ▾</span>
+      </button>
+
+      <div class="exam-layout">
+        <!-- Sidebar Nomor Soal (Collapsible di mobile) -->
+        <aside class="nav-sidebar" id="navSidebar">
+          <div class="sidebar-head">
+            <h3>Navigasi Soal</h3>
+            <span class="sidebar-sub" id="sidebarProgress">0 terjawab</span>
+          </div>
+          <div id="questionGrid" class="question-grid"></div>
+          <div class="legend">
+            <span><i class="dot dot-current"></i> Aktif</span>
+            <span><i class="dot dot-answered"></i> Terjawab</span>
+            <span><i class="dot dot-correct"></i> Benar</span>
+            <span><i class="dot dot-wrong"></i> Salah</span>
+            <span><i class="dot dot-flag"></i> Ragu</span>
+          </div>
+        </aside>
+
+        <!-- Area Soal -->
+        <div class="question-panel">
+          <div class="question-top">
+            <span class="question-counter" id="questionCounter">Soal 1 dari 20</span>
+            <button class="btn-flag" id="btnFlagQuestion" type="button">
+              Tandai Ragu
+            </button>
+          </div>
+
+          <div class="question-text" id="questionText"></div>
+
+          <!-- Kontainer Pilihan Ganda -->
+          <div id="pgOptionsContainer" class="options-list"></div>
+
+          <!-- Kontainer Esai -->
+          <div id="essayContainer" class="essay-box hidden">
+            <label for="essayInput" class="essay-label">Jawaban Anda:</label>
+            <textarea
+              id="essayInput"
+              rows="6"
+              placeholder="Tuliskan jawaban esai Anda secara lengkap di sini..."
+            ></textarea>
+            <div class="essay-actions">
+              <button type="button" class="btn btn-primary" id="btnCheckEssay">
+                Periksa Jawaban Esai
+              </button>
+              <span class="essay-hint" id="essayWordCount">0 kata</span>
+            </div>
+          </div>
+
+          <!-- Kotak Koreksi Otomatis & Pembahasan -->
+          <div id="feedbackBox" class="feedback-box hidden"></div>
+
+          <div class="question-nav-footer">
+            <button type="button" class="btn btn-outline" id="btnPrevQ">
+              &larr; Sebelumnya
+            </button>
+            <button type="button" class="btn btn-primary" id="btnNextQ">
+              Selanjutnya &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: HASIL & EVALUASI AKHIR -->
+    <section id="resultView" class="view hidden">
+      <div class="result-summary-card">
+        <span class="pill pill-blue" id="resultCourseCode">KODE</span>
+        <h2 id="resultCourseName">Hasil Ujian</h2>
+        <div class="score-ring-row">
+          <div class="score-big">
+            <span id="resultScore">0</span>
+            <small>/ 100</small>
+          </div>
+          <div class="result-stats">
+            <div class="stat-item">
+              <strong id="statCorrect">0</strong>
+              <span>Benar / Tepat</span>
+            </div>
+            <div class="stat-item">
+              <strong id="statWrong">0</strong>
+              <span>Salah / Perlu Perbaikan</span>
+            </div>
+            <div class="stat-item">
+              <strong id="statUnanswered">0</strong>
+              <span>Belum Dijawab</span>
+            </div>
+          </div>
+        </div>
+        <p id="resultMessage" class="result-msg"></p>
+        <div class="result-actions">
+          <button class="btn btn-primary" id="btnRetryExam">
+            Latihan Ulang (Soal Baru Acak)
+          </button>
+          <button class="btn btn-outline" id="btnResultHome">
+            Pilih Mata Kuliah Lain
+          </button>
+        </div>
+      </div>
+
+      <h3 class="review-heading">Pembahasan &amp; Koreksi Lengkap</h3>
+      <div id="reviewList" class="review-list"></div>
+    </section>
+  </main>
+
+  <!-- MODAL IMPORT SOAL -->
+  <div id="importModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Import / Tambah Soal Baru (JSON)</h3>
+        <button type="button" class="btn-close" id="btnCloseModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Pilih mata kuliah tujuan lalu tempelkan array soal berformat JSON. Soal baru akan tersimpan di browser dan langsung diprioritaskan pada latihan berikutnya.
+        </p>
+        <label class="field-label" for="importCourseSelect">Mata Kuliah Tujuan:</label>
+        <select id="importCourseSelect" class="input-select"></select>
+
+        <label class="field-label" for="importJsonInput">JSON Soal:</label>
+        <textarea
+          id="importJsonInput"
+          rows="8"
+          placeholder='[
+  {
+    "question": "Contoh pertanyaan pilihan ganda?",
+    "options": ["Opsi A", "Opsi B", "Opsi C", "Opsi D"],
+    "correctIndex": 0,
+    "explanation": "Penjelasan jawaban benar."
+  }
+]'
+        ></textarea>
+        <div id="importStatus" class="import-status"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="btnResetCustom">Reset Soal Tambahan</button>
+        <button type="button" class="btn btn-primary" id="btnSaveImport">Simpan Soal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/msim4402.js"></script>
+  <script src="data/stda4101.js"></script>
+  <script src="data/msim4305.js"></script>
+  <script src="data/msim4404.js"></script>
+  <script src="data/questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
